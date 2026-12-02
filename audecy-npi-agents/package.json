@@ -1,0 +1,22 @@
+{
+  "name": "audecy-npi-agents",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Audecy NPI agents: hydraulic cylinder and pen packs on one multi agent core, with part design and CAD agents",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node test/engine.test.cjs",
+    "test:ui": "python3 test/ui_smoke.py",
+    "test:agent": "python3 test/agent_e2e.py",
+    "test:cad": "node test/cad_check.cjs hydraulic && python3 test/cad_compare.py",
+    "selftest": "node scripts/selftest.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@jscad/modeling": "2.13.0",
+    "three": "0.160.0"
+  }
+}

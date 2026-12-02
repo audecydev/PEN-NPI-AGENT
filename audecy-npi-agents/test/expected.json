@@ -1,0 +1,210 @@
+{
+ "reuse": {
+  "verdict": "reuse",
+  "best": "P19110",
+  "rules": []
+ },
+ "mix": {
+  "verdict": "mix",
+  "best": "P19110",
+  "rules": []
+ },
+ "new": {
+  "verdict": "new",
+  "best": "P17703",
+  "rules": [
+   "H30:warn",
+   "H31:warn"
+  ]
+ },
+ "p19112": {
+  "verdict": "reuse",
+  "best": "P19112",
+  "rules": [
+   "H15:info"
+  ]
+ },
+ "p19113": {
+  "verdict": "reuse",
+  "best": "P19113",
+  "rules": [
+   "H15:info",
+   "H31:warn"
+  ]
+ },
+ "force": {
+  "verdict": "mix",
+  "best": "P18671",
+  "rules": [
+   "H10:block",
+   "H12:warn"
+  ]
+ },
+ "buckle": {
+  "verdict": "mix",
+  "best": "P17217",
+  "rules": [
+   "H12:block",
+   "H31:warn",
+   "H34:info"
+  ]
+ },
+ "closed": {
+  "verdict": "mix",
+  "best": "P19745",
+  "rules": [
+   "H12:warn",
+   "H14:block"
+  ]
+ },
+ "rodbore": {
+  "verdict": "mix",
+  "best": "P17992",
+  "rules": [
+   "H02:block"
+  ]
+ },
+ "oddbore": {
+  "verdict": "new",
+  "best": "P18867",
+  "rules": [
+   "H20:warn"
+  ]
+ },
+ "wall": {
+  "verdict": "mix",
+  "best": "P17888",
+  "rules": [
+   "H13:block",
+   "H30:warn"
+  ]
+ },
+ "port": {
+  "verdict": "mix",
+  "best": "P19449",
+  "rules": [
+   "H25:warn",
+   "H31:warn"
+  ]
+ },
+ "torque": {
+  "verdict": "mix",
+  "best": "P17416",
+  "rules": [
+   "H31:warn"
+  ]
+ },
+ "long": {
+  "verdict": "mix",
+  "best": "P17296",
+  "rules": [
+   "H12:block",
+   "H31:warn",
+   "H34:block"
+  ]
+ },
+ "small": {
+  "verdict": "mix",
+  "best": "P18313",
+  "rules": [
+   "H32:info"
+  ]
+ },
+ "excl": {
+  "verdict": "mix",
+  "best": "P19631",
+  "rules": [
+   "H31:warn"
+  ]
+ },
+ "ppap": {
+  "verdict": "mix",
+  "best": "P18240",
+  "rules": [
+   "H30:warn",
+   "H31:warn"
+  ]
+ },
+ "scrapped": {
+  "verdict": "reuse",
+  "best": "P17655",
+  "rules": []
+ },
+ "sealgone": {
+  "verdict": "reuse",
+  "best": "P21018",
+  "rules": [
+   "H12:warn",
+   "H30:warn",
+   "H31:warn"
+  ]
+ },
+ "arctic": {
+  "verdict": "mix",
+  "best": "P17322",
+  "rules": [
+   "H22:block",
+   "H31:warn"
+  ]
+ },
+ "hot": {
+  "verdict": "mix",
+  "best": "P17612",
+  "rules": [
+   "H22:block"
+  ]
+ },
+ "marine": {
+  "verdict": "mix",
+  "best": "P18791",
+  "rules": [
+   "H23:warn",
+   "H31:warn"
+  ]
+ },
+ "eu": {
+  "verdict": "mix",
+  "best": "P17908",
+  "rules": [
+   "H12:warn",
+   "H24:info",
+   "H31:warn"
+  ]
+ },
+ "lowvol": {
+  "verdict": "mix",
+  "best": "P19773",
+  "rules": [
+   "H40:info"
+  ]
+ },
+ "highvol": {
+  "verdict": "mix",
+  "best": "P18671",
+  "rules": [
+   "H41:warn"
+  ]
+ },
+ "cost": {
+  "verdict": "mix",
+  "best": "P18919",
+  "rules": [
+   "H12:warn",
+   "H42:warn"
+  ]
+ },
+ "tele": {
+  "verdict": "mix",
+  "best": "P18606",
+  "rules": [
+   "H01:block"
+  ]
+ },
+ "sapull": {
+  "verdict": "mix",
+  "best": "P18515",
+  "rules": [
+   "H04:block"
+  ]
+ }
+}

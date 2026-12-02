@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: audecy-npi-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=optional && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-5
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: MAX_CONCURRENT
+        value: "6"
+      - key: DATA_DIR
+        value: /tmp/audecy-data
