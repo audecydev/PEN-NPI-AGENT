@@ -118,6 +118,7 @@ footer#status{display:flex;gap:20px;align-items:center;padding:6px 16px;border-t
 <footer id="status"></footer>
 </div>
 <script>
+const API_BASE="";
 /* ============ Audecy hydraulic NPI engine (industry pack: hydraulic cylinders) ============ */
 const STD_BORE=[25,32,40,50,63,80,100,125,140,160];
 const COMMON_BORE=[55,60,70,90,110];
@@ -869,7 +870,10 @@ function cadPartDef(kind,f){f=f||{};const s=S.spec,g=S.res.g,d=g.dead,L=g.closed
    the tools: they calculate, the agents decide.
    Connections: your Anthropic API key (browser calls the API directly), server.mjs relay,
    or the viewer's Claude when the page runs inside Claude.                                  */
-const A={mode:null,avail:{hosted:false,server:false},model:"",running:false,agent:null,text:"",trace:[],ctl:null,err:"",maxTools:12,plan:[],wait:"",usage:{in:0,out:0,calls:0},conn:{pref:"auto",key:"",base:"https://api.anthropic.com",model:"claude-sonnet-5-5",remember:false}};
+const A={mode:null,avail:{hosted:false,server:false},model:"",running:false,agent:null,text:"",trace:[],ctl:null,err:"",maxTools:12,plan:[],wait:"",usage:{in:0,out:0,calls:0},conn:{pref:"auto",key:"",base:"https://api.anthropic.com",model:"claude-sonnet-5-5",remember:false,serverUrl:"",serverToken:""}};
+const serverBase=()=>(A.conn.serverUrl||(typeof API_BASE!=="undefined"?API_BASE:"")||"").replace(/\/$/,"");
+const apiUrl=p=>{const b=serverBase();return b?`${b}/${p.replace(/^\//,"")}`:p};
+const serverHeaders=(extra={})=>{const h={...extra};if(A.conn.serverToken)h["x-access-token"]=A.conn.serverToken;return h};
 Object.assign(S,{agentSpec:null,agentRead:null,notes:{},out:{},questions:[],answers:[],designs:{},dims:{},showDraft:false});
 const MODELS=[["claude-sonnet-5-5","Claude Sonnet 5.5, balanced"],["claude-opus-5-5","Claude Opus 5.5, most capable"],["claude-haiku-5-5","Claude Haiku 5.5, fastest"]];
 const PRE_DESIGN=["intake","match","parts","partdesign"];
@@ -977,11 +981,12 @@ function makeTools(names){const TT={...TOOLS,...PACK_TOOLS};return names.filter(
 const GATE_AGENT=Object.fromEntries(Object.entries(AG).map(([k,v])=>[v.gate,k]));
 
 /* ---------- connections ---------- */
-function loadConn(){try{const s=JSON.parse(sessionStorage.getItem("npi-conn")||localStorage.getItem("npi-conn")||"null");if(s)Object.assign(A.conn,s)}catch(e){}}
+function loadConn(){try{const s=JSON.parse(sessionStorage.getItem("npi-conn")||localStorage.getItem("npi-conn")||"null");if(s)Object.assign(A.conn,s)}catch(e){}
+  try{const q=new URLSearchParams(location.search);if(q.get("server"))A.conn.serverUrl=q.get("server").trim();if(q.get("token"))A.conn.serverToken=q.get("token").trim()}catch(e){}}
 function saveConn(){const c=JSON.stringify(A.conn);try{sessionStorage.setItem("npi-conn",c);if(A.conn.remember)localStorage.setItem("npi-conn",c);else localStorage.removeItem("npi-conn")}catch(e){}}
 function pickMode(){const p=A.conn.pref,canKey=!A.avail.hosted&&!!A.conn.key;A.mode=p==="hosted"&&A.avail.hosted?"hosted":p==="server"&&A.avail.server?"server":p==="api"&&canKey?"api":p!=="auto"?null:A.avail.hosted?"hosted":canKey?"api":A.avail.server?"server":null}
 async function detectAgent(){loadConn();try{if(window.claude&&window.claude.use){const sample=await claude.use("sample");if(sample){A.sample=sample;A.avail.hosted=true;try{const l=await sample.limits();if(!l.tools)A.avail.hosted=false;else A.maxTools=l.tools.maxCount||12}catch(e){}}}}catch(e){}
-  if(!window.claude){try{const r=await fetch("api/health",{cache:"no-store"});if(r.ok){const j=await r.json();if(j){A.onServer=true;A.avail.step=!!j.step;A.avail.vendor=!!j.vendor;A.serverMsg=j.ok?"":String(j.keyMessage||"the server has no working API key");if(j.ok){A.avail.server=true;A.model=String(j.model||"")}}}}catch(e){}}
+  if(!window.claude){try{const r=await fetch(apiUrl("api/health"),{cache:"no-store"});if(r.ok){const j=await r.json();if(j){A.onServer=true;A.avail.step=!!j.step;A.avail.vendor=!!j.vendor;A.serverMsg=j.ok?"":String(j.keyMessage||"the server has no working API key");if(j.ok){A.avail.server=true;A.model=String(j.model||"")}}}}catch(e){}}
   pickMode();agentReady()}
 function agentReady(){const f=document.activeElement&&document.activeElement.id;if(f==="brief"||(f||"").startsWith("f-")){paintAgent();renderShell();return}const y=$("#main").scrollTop;render();$("#main").scrollTop=y}
 /* Calls the Messages API with the agent's tools until the model stops asking for them.
@@ -1010,7 +1015,7 @@ async function apiLoop(url,headers,system,prompt,tools,onText,signal){const msgs
 async function callModel({system,prompt,tools=[],onText,signal}){
  if(A.mode==="hosted"){const opt={onText,signal,modelTier:"default"};if(tools.length)opt.tools=tools.map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:t.execute}));else opt.cache=false;const {text}=await A.sample(`${system}\n\n${prompt}`,opt);return text}
  if(A.mode==="api")return apiLoop(`${A.conn.base.replace(/\/$/,"")}/v1/messages`,{"content-type":"application/json","x-api-key":A.conn.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},system,prompt,tools,onText,signal);
- if(A.mode==="server")return apiLoop("api/messages",{"content-type":"application/json"},system,prompt,tools,onText,signal);
+ if(A.mode==="server")return apiLoop(apiUrl("api/messages"),serverHeaders({"content-type":"application/json"}),system,prompt,tools,onText,signal);
  throw{code:"not_connected",message:"No agent connection"}}
 
 /* ---------- running one agent ---------- */
@@ -1121,8 +1126,8 @@ function initStore(pack,valid){const LS=pack==="hydraulic"?"audecy-hyd-releases"
  const local=()=>{let list=[];try{list=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){}S.live=list.filter(x=>x&&valid(x)).map(norm);
   S.db={collection:()=>({doc:id=>({set:async rec=>{let l=[];try{l=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){}l=l.filter(x=>x.id!==id);l.push(rec);try{localStorage.setItem(LS,JSON.stringify(l))}catch(e){throw{code:"unavailable"}}S.live=l.filter(valid).map(norm);recompute()}})})};
   S.downloads=dl;S.localStore=true;S.storeKind="this browser";recompute();render()};
- const server=async()=>{const r=await fetch(`api/releases/${pack}`,{cache:"no-store"});if(!r.ok)throw 0;const l=await r.json();if(!Array.isArray(l))throw 0;S.live=l.filter(valid).map(norm);
-  S.db={collection:()=>({doc:id=>({set:async rec=>{const p=await fetch(`api/releases/${pack}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(rec)});if(!p.ok)throw{code:"unavailable"};const n=await p.json();S.live=n.filter(valid).map(norm);recompute()}})})};
+ const server=async()=>{loadConn();const r=await fetch(apiUrl(`api/releases/${pack}`),{cache:"no-store",headers:serverHeaders()});if(!r.ok)throw 0;const l=await r.json();if(!Array.isArray(l))throw 0;S.live=l.filter(valid).map(norm);
+  S.db={collection:()=>({doc:id=>({set:async rec=>{const p=await fetch(apiUrl(`api/releases/${pack}`),{method:"POST",headers:serverHeaders({"content-type":"application/json"}),body:JSON.stringify(rec)});if(!p.ok)throw{code:"unavailable"};const n=await p.json();S.live=n.filter(valid).map(norm);recompute()}})})};
   S.downloads=dl;S.localStore=false;S.storeKind="the server";recompute();render()};
  (async()=>{try{if(!window.claude||!window.claude.use){try{await server()}catch(e){local()}return}const db=await claude.use("db");S.db=db||null;const d=await claude.use("downloads");S.downloads=d||null;S.storeKind="this artifact";
   if(db){let first=true;const t=setTimeout(()=>{log("The release archive cannot be reached yet.");renderShell()},10000);
@@ -1142,7 +1147,7 @@ document.addEventListener("click",e=>{if(e.target.id==="startagents")runOrchestr
 const CADLIB={jscad:"https://cdn.jsdelivr.net/npm/@jscad/modeling@2.13.0/dist/jscad-modeling.min.js",three:"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"};
 let cadLoading=null;
 function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>bad(new Error("Could not load "+src));document.head.appendChild(s)})}
-const loadLib=(local,cdn)=>A.avail.vendor?loadScript("vendor/"+local).catch(()=>loadScript(cdn)):loadScript(cdn);
+const loadLib=(local,cdn)=>A.avail.vendor?loadScript(apiUrl("vendor/"+local)).catch(()=>loadScript(cdn)):loadScript(cdn);
 function loadCad(){if(!cadLoading)cadLoading=Promise.all([window.jscadModeling?0:loadLib("jscad-modeling.min.js",CADLIB.jscad),window.THREE?0:loadLib("three.min.js",CADLIB.three)]).then(()=>({J:window.jscadModeling,T:window.THREE}));return cadLoading}
 Object.assign(S,{cad:{},cadAsm:null});
 
@@ -1257,7 +1262,7 @@ async function buildAssemblyCad(){const {J}=await loadCad();const kinds=cadKinds
  const mass=items.reduce((s,i)=>s+S.cad[i.kind].stats.mass_g,0),bbs=items.map(i=>J.measurements.measureBoundingBox(i.g)),bb=[[0,0,Math.min(...bbs.map(b=>b[0][2]))],[0,0,Math.max(...bbs.map(b=>b[1][2]))]];
  S.cadAsm={key:specKey("cad"),parts:items.map(i=>i.kind),clashes,mass_g:Math.round(mass),length_mm:Math.round(bb[1][2]-bb[0][2]),at:Date.now()};return S.cadAsm}
 async function cadItems(){const {J}=await loadCad();return cadKinds().filter(k=>S.cad[k]).map(k=>({kind:k,name:S.cad[k].def.name,g:partGeom(J,S.cad[k].def),color:S.cad[k].def.color,source:S.cad[k].def.source||S.cad[k].source||""}))}
-async function stepFromServer(defs,name){const r=await fetch("api/step",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,parts:defs.map(d=>({name:d.name,ops:d.ops,at:d.at||[0,0,0],color:d.color}))})});if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}throw new Error(m||"STEP export failed")}return await r.text()}
+async function stepFromServer(defs,name){const r=await fetch(apiUrl("api/step"),{method:"POST",headers:serverHeaders({"content-type":"application/json"}),body:JSON.stringify({name,parts:defs.map(d=>({name:d.name,ops:d.ops,at:d.at||[0,0,0],color:d.color}))})});if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}throw new Error(m||"STEP export failed")}return await r.text()}
 
 
 /* ---------- assembly half section drawing, from the same CAD ops ---------- */
