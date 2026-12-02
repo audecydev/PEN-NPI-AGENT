@@ -43,23 +43,20 @@ Settings, in `.env` or the environment (the environment wins):
 
 Put it behind your usual HTTPS reverse proxy (nginx, Caddy) for use outside the office network. Google Fonts load from the internet when available; without them the page falls back to system fonts.
 
-## Deploy: Render (backend) + Cloudflare Pages (frontend)
+## Deploy on Render (single link for everything)
 
-1. **Backend on Render** (from `audecy-npi-agents/`):
-   - Create a Web Service (or use the `render.yaml` blueprint).
-   - **Root Directory:** `audecy-npi-agents` (if pushing the parent folder).
+1. Push this repository to GitHub/GitLab.
+2. In Render, create a **New Web Service** (or **Blueprint** using `render.yaml`):
    - **Build Command:** `npm install --omit=optional && npm run build`
    - **Start Command:** `npm start`
    - **Health Check Path:** `/api/health`
-   - **Environment Variables:** `ANTHROPIC_API_KEY` (required), `CORS_ORIGIN` (set to your Cloudflare Pages URL, e.g. `https://audecy-npi.pages.dev`, or `*`).
-   - Note: On Render's free tier, the filesystem is ephemeral; attach a persistent disk and set `DATA_DIR=/data` if you want the shared release archive to persist across deploys. For server-side STEP export, deploy using the `Dockerfile` instead of the Node runtime.
+   - **Environment Variables:**
+     - `ANTHROPIC_API_KEY`: your Anthropic API key
+     - *(Optional)* `ACCESS_TOKEN`: if set, share `https://<your-app>.onrender.com/?token=VALUE`
+3. Share the Render URL (`https://<your-app>.onrender.com`). Users can open `/` to pick a workbench, or go directly to `/hydraulic` or `/pen`.
 
-2. **Frontend on Cloudflare Pages** (from `audecy-npi-agents/`):
-   - **Root Directory:** `audecy-npi-agents` (if pushing the parent folder).
-   - **Build Command:** `npm run build`
-   - **Build Output Directory:** `dist`
-   - **Environment Variable:** `BACKEND_URL=https://<your-render-service>.onrender.com`
-   - Pages served: `/`, `/hydraulic`, and `/pen`. If `ACCESS_TOKEN` is set on Render, open the Pages URL once with `?token=VALUE`.
+- On Render's free tier, the filesystem is ephemeral; attach a Render Disk and set `DATA_DIR=/data` on a paid plan if you want the shared release archive (`releases-*.json`) to persist across deploys.
+- For server-side STEP export via CadQuery, deploy using the `Dockerfile` instead of the Node runtime.
 
 **Cost:** a full run from brief to release is about 50 to 100 model calls. The agent panel shows the calls and tokens used, next to the connection. System prompts and tools are cached between calls, which cuts the input cost.
 
